@@ -21,7 +21,6 @@ docs/node_modules/
 example-scratch/
 
 # Editor and IDE directories
-.vscode/
 .idea/
 .cache/
 *.swp
@@ -38,3 +37,4 @@ Thumbs.db
 ehthumbs.db
 desktop.ini
 $RECYCLE.BIN/
+config.bat
