@@ -1,7 +1,6 @@
 <div align="center">
 <h1 align="center">bzip2.zig</h1>
 
-
 <a href="https://muhammad-fiaz.github.io/bzip2.zig/"><img src="https://img.shields.io/badge/docs-muhammad--fiaz.github.io-blue" alt="Documentation"></a>
 <a href="https://ziglang.org/"><img src="https://img.shields.io/badge/Zig-0.17.0-orange.svg?logo=zig" alt="Zig Version"></a>
 <a href="https://github.com/muhammad-fiaz/bzip2.zig"><img src="https://img.shields.io/github/stars/muhammad-fiaz/bzip2.zig" alt="GitHub stars"></a>
@@ -12,8 +11,6 @@
 <a href="https://github.com/muhammad-fiaz/bzip2.zig/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/muhammad-fiaz/bzip2.zig/ci.yml?label=CI" alt="CI"></a>
 <img src="https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos-blue" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/bzip2.zig/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/bzip2.zig?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-ff69b4?style=flat&logo=heart" alt="Sponsor"></a>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-pink?style=social&logo=github" alt="GitHub Sponsors"></a>
 <a href="https://hits.sh/github.com/muhammad-fiaz/bzip2.zig/"><img alt="Hits" src="https://hits.sh/github.com/muhammad-fiaz/bzip2.zig.svg"></a>
 
 <p><em>A native BZip2 compression and decompression library for Zig.</em></p>
@@ -22,6 +19,7 @@
 <a href="https://muhammad-fiaz.github.io/bzip2.zig/api/">API Reference</a> |
 <a href="https://muhammad-fiaz.github.io/bzip2.zig/guide/getting-started">Quick Start</a> |
 <a href="CONTRIBUTING.md">Contributing</a></b>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 </div>
 
@@ -151,10 +149,10 @@ zig fetch --save git+https://github.com/muhammad-fiaz/bzip2.zig.git
 
 ```zig
 .dependencies = .{
-    .bzip2 = .{
-        .url = "https://github.com/muhammad-fiaz/bzip2.zig/archive/refs/tags/0.0.1.tar.gz",
-        .hash = "...", // Run `zig fetch --save <url>` to generate the hash.
-    },
+ .bzip2 = .{
+ .url = "https://github.com/muhammad-fiaz/bzip2.zig/archive/refs/tags/0.0.1.tar.gz",
+ .hash = "...", // Run `zig fetch --save <url>` to generate the hash.
+ },
 },
 ```
 
@@ -170,9 +168,9 @@ To use a local checkout from another project:
 
 ```zig
 .dependencies = .{
-    .bzip2 = .{
-        .path = "../bzip2.zig",
-    },
+ .bzip2 = .{
+ .path = "../bzip2.zig",
+ },
 },
 ```
 
@@ -180,8 +178,8 @@ To use a local checkout from another project:
 
 ```zig
 const bzip2_dep = b.dependency("bzip2", .{
-    .target = target,
-    .optimize = optimize,
+ .target = target,
+ .optimize = optimize,
 });
 exe.root_module.addImport("bzip2", bzip2_dep.module("bzip2"));
 ```
@@ -202,19 +200,19 @@ const std = @import("std");
 const bzip2 = @import("bzip2");
 
 pub fn main(init: std.process.Init) !void {
-    const gpa = init.gpa;
+ const gpa = init.gpa;
 
-    const input = "The quick brown fox jumps over the lazy dog. ";
-    var text: [input.len * 20]u8 = undefined;
-    for (&text, 0..) |*byte, i| byte.* = input[i % input.len];
+ const input = "The quick brown fox jumps over the lazy dog. ";
+ var text: [input.len * 20]u8 = undefined;
+ for (&text, 0..) |*byte, i| byte.* = input[i % input.len];
 
-    const compressed = try bzip2.compress(gpa, &text, .{ .level = 9 });
-    defer gpa.free(compressed);
+ const compressed = try bzip2.compress(gpa, &text, .{ .level = 9 });
+ defer gpa.free(compressed);
 
-    const restored = try bzip2.decompress(gpa, compressed, .{});
-    defer gpa.free(restored);
+ const restored = try bzip2.decompress(gpa, compressed, .{});
+ defer gpa.free(restored);
 
-    std.debug.print("{d} bytes became {d} bytes\n", .{ text.len, compressed.len });
+ std.debug.print("{d} bytes became {d} bytes\n", .{ text.len, compressed.len });
 }
 ```
 
@@ -277,10 +275,10 @@ truncated or altered is refused with an error that says what was wrong.
 
 ```zig
 const restored = bzip2.decompress(gpa, untrusted, .{}) catch |err| switch (err) {
-    error.StreamCrcMismatch => return error.CorruptArchive,
-    error.InvalidStreamHeader => return error.NotAnArchive,
-    error.UnexpectedEndOfStream => return error.TruncatedArchive,
-    else => return err,
+ error.StreamCrcMismatch => return error.CorruptArchive,
+ error.InvalidStreamHeader => return error.NotAnArchive,
+ error.UnexpectedEndOfStream => return error.TruncatedArchive,
+ else => return err,
 };
 defer gpa.free(restored);
 ```
@@ -291,7 +289,7 @@ stream can expand into megabytes, and the limit turns that into a clean
 
 ```zig
 const restored = try bzip2.decompress(gpa, downloaded, .{
-    .max_output_size = 64 * 1024 * 1024,
+ .max_output_size = 64 * 1024 * 1024,
 });
 ```
 
@@ -308,7 +306,7 @@ defer scratch.deinit();
 
 var decoder: bzip2.Decompressor = .init(.{ .verify_crc = true });
 while (next_stream()) |stream| {
-    try decoder.stream(stream.reader, stream.writer, &scratch);
+ try decoder.stream(stream.reader, stream.writer, &scratch);
 }
 ```
 
@@ -422,15 +420,15 @@ one on each run: each stream must produce plaintext matching a recorded SHA-256
 hash, and each plaintext must re-encode to the recorded stream.
 
 - Three text samples (`sample1..3.bz2`, levels 1, 2 and 3, the third a legacy
-  randomised block) re-produce **byte for byte**, including the 24-bit
-  little-endian `origPtr` field.
+ randomised block) re-produce **byte for byte**, including the 24-bit
+ little-endian `origPtr` field.
 - Eleven more streams cover the empty input, single bytes, all 256 byte
-  values, long runs, block boundaries and multi-block framing.
+ values, long runs, block boundaries and multi-block framing.
 - Two of the flagged streams reproduce at the same size on the same plaintext
-  but differ in the low bits of `origPtr`: both are valid encodings of the
-  same block sort, because the transform there has a genuine tie and the
-  format lets either rotation win. Those tests assert equality outside the
-  three bytes that can differ, and their plaintext byte-verified round trips.
+ but differ in the low bits of `origPtr`: both are valid encodings of the
+ same block sort, because the transform there has a genuine tie and the
+ format lets either rotation win. Those tests assert equality outside the
+ three bytes that can differ, and their plaintext byte-verified round trips.
 
 These fixtures are the reason a change to this library cannot quietly drift
 away from the real format: if a change makes this encoder produce a different
@@ -506,3 +504,7 @@ format specification and the reference implementation used for this project is
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
+
+## Support
+
+If this project helps you, support its development through [GitHub Sponsors](https://github.com/sponsors/muhammad-fiaz).
